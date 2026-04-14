@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: autodeals_pg
+    environment:
+      POSTGRES_USER: autodeals
+      POSTGRES_PASSWORD: autodeals
+      POSTGRES_DB: autodeals
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autodeals"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: autodeals_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: autodeals_api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      DATABASE_URL: postgres://autodeals:autodeals@postgres:5432/autodeals
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: dev_jwt_secret_change_me
+      INTERNAL_API_KEY: dev_internal_key_change_me
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-AutoDeals <noreply@autodeals.local>}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@autodeals.local}
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./api/src:/app/src:ro
+
+  scraper:
+    build:
+      context: ./scraper
+      dockerfile: Dockerfile
+    container_name: autodeals_scraper
+    depends_on:
+      - api
+    environment:
+      API_BASE_URL: http://api:4000
+      INTERNAL_API_KEY: dev_internal_key_change_me
+      SCRAPER_API_KEY: dev_scraper_key_change_me
+      SCRAPE_INTERVAL_MINUTES: 10
+      SEED_ON_STARTUP: "true"
+      ENABLE_SCHEDULER: "true"
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
