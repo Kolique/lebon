@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { font-family: Inter, system-ui, sans-serif; }
+  body { @apply bg-zinc-950 text-zinc-100 antialiased min-h-screen; }
+  input, select, textarea {
+    @apply bg-zinc-900 border border-zinc-800 rounded-md px-3 py-2 text-sm outline-none focus:border-brand transition;
+  }
+  label { @apply text-sm text-zinc-400; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition; }
+  .btn-primary { @apply btn bg-brand hover:bg-brand-dark text-white; }
+  .btn-ghost { @apply btn bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-100; }
+  .card { @apply bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .badge-excellent { @apply badge bg-emerald-500/20 text-emerald-400 border border-emerald-500/30; }
+  .badge-good { @apply badge bg-blue-500/20 text-blue-400 border border-blue-500/30; }
+  .badge-fair { @apply badge bg-amber-500/20 text-amber-400 border border-amber-500/30; }
+  .badge-overpriced { @apply badge bg-red-500/20 text-red-400 border border-red-500/30; }
+  .input-label { @apply block space-y-1; }
+  .input-label > span { @apply text-xs uppercase tracking-wider text-zinc-500; }
+}
